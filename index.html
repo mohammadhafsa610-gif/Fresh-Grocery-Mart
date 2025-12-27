@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Grocery Shop</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:white;
+}
+
+/* COMMON PAGE STYLE */
+.page{
+    width:760px;
+    min-height:520px;
+    padding:20px;
+    border-radius:15px;
+    background-size:cover;
+    background-position:center;
+    position:relative;
+    overflow:hidden;
+}
+
+/* DARK OVERLAY */
+.page::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:rgba(0,0,0,0.65);
+}
+
+/* CONTENT ABOVE OVERLAY */
+.content{
+    position:relative;
+    z-index:2;
+}
+
+h1{text-align:center;color:#00ffcc;}
+h3{margin-top:15px;}
+select,input,button{
+    padding:8px;
+    border-radius:6px;
+    border:none;
+    margin:5px 0;
+}
+button{
+    background:#00ffcc;
+    cursor:pointer;
+}
+button:hover{background:#00c9a3;}
+
+.item,.added{
+    background:rgba(255,255,255,0.15);
+    padding:10px;
+    margin:6px 0;
+    border-radius:8px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+.remove{
+    background:#ff4d4d;
+    color:white;
+}
+.hidden{display:none;}
+.total{
+    text-align:center;
+    font-size:1.2em;
+    margin-top:10px;
+}
+label{margin-right:10px;}
+</style>
+</head>
+
+<body>
+
+<!-- PAGE 1 : WELCOME -->
+<div id="welcomePage" class="page"
+style="background-image:url('https://images.unsplash.com/photo-1542838132-92c53300491e');">
+<div class="content">
+<h1>👋 Welcome to Smart Grocery Shop</h1>
+<p style="text-align:center;">Fresh • Fast • Smart</p>
+<div style="text-align:center;">
+<button onclick="startShopping()">Start Shopping 🛒</button>
+</div>
+</div>
+</div>
+
+<!-- PAGE 2 : SHOP -->
+<div id="shopPage" class="page hidden"
+style="background-image:url('https://images.unsplash.com/photo-1543168256-418811576931');">
+<div class="content">
+
+<h1>🛒 Grocery & Snacks</h1>
+
+<div class="item">Rice ₹60/kg
+<select id="RiceKg"></select>
+<button onclick="addGrocery('Rice',60,'2026-06-30')">Add</button>
+</div>
+
+<div class="item">Wheat ₹50/kg
+<select id="WheatKg"></select>
+<button onclick="addGrocery('Wheat',50,'2026-05-20')">Add</button>
+</div>
+
+<div class="item">Oil ₹150/kg
+<select id="OilKg"></select>
+<button onclick="addGrocery('Oil',150,'2025-12-10')">Add</button>
+</div>
+
+<h3>🍿 Snacks</h3>
+
+<h4>Lays ₹20</h4>
+<label><input type="checkbox" value="Lays Masala"> Masala</label>
+<label><input type="checkbox" value="Lays Tomato"> Tomato</label>
+<label><input type="checkbox" value="Lays Green Chilli"> Green Chilli</label>
+<label><input type="checkbox" value="Lays Salty"> Salty</label>
+Qty <input type="number" id="laysQty" min="1" value="1">
+
+<h4>Cookies ₹30</h4>
+<label><input type="checkbox" value="Dark Fantasy"> Dark Fantasy</label>
+<label><input type="checkbox" value="Good Day"> Good Day</label>
+<label><input type="checkbox" value="Oreo"> Oreo</label>
+<label><input type="checkbox" value="Bourbon"> Bourbon</label>
+Qty <input type="number" id="cookieQty" min="1" value="1">
+
+<h4>Chocolates ₹40</h4>
+<label><input type="checkbox" value="Dairy Milk"> Dairy Milk</label>
+<label><input type="checkbox" value="Five Star"> Five Star</label>
+<label><input type="checkbox" value="Eclairs"> Eclairs</label>
+Qty <input type="number" id="chocoQty" min="1" value="1">
+
+<button onclick="addSnacks()">Add Selected Snacks</button>
+
+<h3>🧾 Cart</h3>
+<div id="cartList"></div>
+<div class="total">Total ₹<span id="total">0</span></div>
+
+<button onclick="goToBill()">Checkout 💳</button>
+
+</div>
+</div>
+
+<!-- PAGE 3 : BILL -->
+<div id="billPage" class="page hidden"
+style="background-image:url('https://images.unsplash.com/photo-1506806732259-39c2d0268443');">
+<div class="content">
+<h1>🧾 Final Bill</h1>
+<div id="billList"></div>
+<div class="total">Grand Total ₹<span id="grandTotal"></span></div>
+<div style="text-align:center;">
+<button onclick="location.reload()">Shop Again 🔄</button>
+</div>
+</div>
+</div>
+
+<script>
+let cart=[], total=0;
+
+function fill(id,max){
+    let s=document.getElementById(id);
+    for(let i=1;i<=max;i++) s.innerHTML+=`<option>${i}</option>`;
+}
+fill("RiceKg",60); fill("WheatKg",50); fill("OilKg",20);
+
+function startShopping(){
+    welcomePage.classList.add("hidden");
+    shopPage.classList.remove("hidden");
+}
+
+function addGrocery(name,price,exp){
+    let kg=document.getElementById(name+"Kg").value;
+    let cost=kg*price;
+    total+=cost;
+    let id=Date.now();
+    cart.push({id,name,qty:kg,cost,exp});
+    cartList.innerHTML+=`
+    <div class="added" id="${id}">
+    ${name} ${kg}kg – ₹${cost}
+    <button class="remove" onclick="removeItem(${id},${cost})">❌</button>
+    </div>`;
+    document.getElementById("total").textContent=total;
+}
+
+function addSnacks(){
+    document.querySelectorAll("input[type=checkbox]:checked").forEach(cb=>{
+        let price=cb.value.includes("Lays")?20:
+                   cb.value.includes("Dark")||cb.value.includes("Good")||
+                   cb.value.includes("Oreo")||cb.value.includes("Bourbon")?30:40;
+        let qty=cb.value.includes("Lays")?laysQty.value:
+                 cb.value.includes("Dark")||cb.value.includes("Good")||
+                 cb.value.includes("Oreo")||cb.value.includes("Bourbon")?cookieQty.value:chocoQty.value;
+        let cost=qty*price;
+        total+=cost;
+        let id=Date.now()+Math.random();
+        cart.push({id,name:cb.value,qty,cost,exp:"2025-12-31"});
+        cartList.innerHTML+=`
+        <div class="added" id="${id}">
+        ${cb.value} x${qty} – ₹${cost}
+        <button class="remove" onclick="removeItem(${id},${cost})">❌</button>
+        </div>`;
+        cb.checked=false;
+    });
+    document.getElementById("total").textContent=total;
+}
+
+function removeItem(id,cost){
+    document.getElementById(id).remove();
+    total-=cost;
+    document.getElementById("total").textContent=total;
+    cart=cart.filter(i=>i.id!==id);
+}
+
+function goToBill(){
+    if(cart.length==0){alert("Cart is empty");return;}
+    shopPage.classList.add("hidden");
+    billPage.classList.remove("hidden");
+    billList.innerHTML="";
+    cart.forEach(i=>{
+        billList.innerHTML+=`<p>${i.name} x${i.qty} – ₹${i.cost} (Exp: ${i.exp})</p>`;
+    });
+    document.getElementById("grandTotal").textContent=total;
+}
+</script>
+
+</body>
+</html>
